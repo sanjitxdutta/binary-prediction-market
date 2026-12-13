@@ -1,0 +1,53 @@
+import User from "../models/User.js";
+import WalletEvent from "../models/WalletEvent.js";
+
+export const onramp = async (req, res) => {
+    try {
+        const { amount } = req.body;
+
+        const userId = req.userId;
+
+        // Credit user balance
+        const user = await User.findByIdAndUpdate(
+            userId,
+            {
+                $inc: {
+                    balance: amount
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        // Record wallet event
+        await WalletEvent.create({
+            userId,
+            transtype: "onramp",
+            amount,
+            externalId: null
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Wallet credited successfully",
+            balance: user.balance
+        });
+
+    } catch (error) {
+        console.error("Onramp error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
