@@ -37,11 +37,17 @@ const marketSchema = new mongoose.Schema(
             default: null
         },
 
+        resolvedAt: {
+            type: Date,
+            default: null
+        },
+
         totalBetsAmount: {
             type: Number,
             default: 0,
             min: 0
         },
+
         isClosed: {
             type: Boolean,
             default: false

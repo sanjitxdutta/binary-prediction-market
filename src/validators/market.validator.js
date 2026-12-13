@@ -20,3 +20,9 @@ export const createMarketSchema = z.object({
         .string()
         .datetime("Expiry must be a valid ISO date")
 });
+
+export const resolveMarketSchema = z.object({
+    resolution: z.enum(["yes", "no"], {
+        error: "Resolution must be either yes or no"
+    })
+});
