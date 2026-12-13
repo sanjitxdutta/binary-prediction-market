@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 export const signup = async (req, res) => {
@@ -37,6 +38,55 @@ export const signup = async (req, res) => {
                 message: "Username already exists"
             });
         }
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+export const signin = async (req, res) => {
+    try {
+        const { username, password } = req.body;
+
+        // Find user
+        const user = await User.findOne({ username });
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid username"
+            });
+        }
+
+        // Compare password
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid password"
+            });
+        }
+
+        // Generate JWT
+        const token = jwt.sign(
+            { userId: user._id },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        return res.status(200).json({
+            success: true,
+            token
+        });
+
+    } catch (error) {
+        console.error("Signin error:", error.message);
 
         return res.status(500).json({
             success: false,
