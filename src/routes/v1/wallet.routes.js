@@ -1,6 +1,9 @@
 import express from "express";
 
-import { onramp } from "../../controllers/wallet.controller.js";
+import {
+    onramp,
+    getTransactions
+} from "../../controllers/wallet.controller.js";
 
 import authMiddleware from "../../middlewares/auth.middleware.js";
 import validate from "../../middlewares/validate.middleware.js";
@@ -14,6 +17,12 @@ router.post(
     authMiddleware,
     validate(onrampSchema),
     onramp
+);
+
+router.get(
+    "/transaction",
+    authMiddleware,
+    getTransactions
 );
 
 export default router;

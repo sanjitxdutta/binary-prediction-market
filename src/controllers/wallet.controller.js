@@ -51,3 +51,29 @@ export const onramp = async (req, res) => {
         });
     }
 };
+
+export const getTransactions = async (req, res) => {
+    try {
+        const userId = req.userId;
+
+        const transactions = await WalletEvent.find({
+            userId
+        }).sort({
+            createdAt: -1
+        });
+
+        return res.status(200).json({
+            success: true,
+            count: transactions.length,
+            transactions
+        });
+
+    } catch (error) {
+        console.error("Transaction history error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
